@@ -9,6 +9,9 @@ The runners get a low CPU weight and a memory limit, so the server's other servi
 
 ## Add a repository
 
+Only for private repositories, or ones that run no workflows from forks:
+a pull request from a fork would run its code on this server.
+
 1. Copy its env file from `projects/` to the top folder, such as `kidou-dev.env`.
    For a new repository, start from one there and set its packages.
 2. In the copy, set `RUNNER_TOKEN` to a registration token:
