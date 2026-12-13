@@ -1,0 +1,45 @@
+# Three runners for one repository. Each repository gets its own env file, which names the
+# Compose project, so its runners, image and volumes stay apart (README):
+# docker compose --env-file <name>.env up -d --build
+x-runner: &runner
+  build:
+    context: .
+    args:
+      PACKAGES: ${RUNNER_PACKAGES:-}
+  image: github-ci-runner-${COMPOSE_PROJECT_NAME}
+  restart: unless-stopped
+  init: true
+  # The server's other services come first: a low CPU weight (1024 is the default) and a memory
+  # limit per runner, so that the OOM killer picks a build.
+  cpu_shares: 205
+  mem_limit: ${RUNNER_MEMORY:?set RUNNER_MEMORY in the env file, such as 4g}
+  memswap_limit: ${RUNNER_MEMORY}
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  # A stop lets a job end its step, as the runner gets the signal first.
+  stop_grace_period: 5m
+
+x-env: &env
+  RUNNER_REPO: ${RUNNER_REPO:?set RUNNER_REPO in the env file, such as owner/name}
+  RUNNER_LABEL: ${RUNNER_LABEL:?set RUNNER_LABEL in the env file}
+  RUNNER_RUSTUP: ${RUNNER_RUSTUP:-false}
+  RUNNER_TOKEN: ${RUNNER_TOKEN:-}
+
+services:
+  runner-1:
+    <<: *runner
+    environment: { <<: *env, RUNNER_NAME: "${RUNNER_LABEL}-1" }
+    volumes: [runner-1:/home/runner]
+  runner-2:
+    <<: *runner
+    environment: { <<: *env, RUNNER_NAME: "${RUNNER_LABEL}-2" }
+    volumes: [runner-2:/home/runner]
+  runner-3:
+    <<: *runner
+    environment: { <<: *env, RUNNER_NAME: "${RUNNER_LABEL}-3" }
+    volumes: [runner-3:/home/runner]
+
+volumes:
+  runner-1:
+  runner-2:
+  runner-3:

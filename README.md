@@ -1,0 +1,39 @@
+# github-ci-runner
+
+Self-hosted GitHub Actions runners in Docker Compose, three per repository.
+Each runner is a container of its own Debian image, as the user `runner` with no sudo,
+no capabilities and no Docker socket.
+A volume per runner keeps the runner, its registration, the work folder and the toolchains,
+so builds stay warm across jobs and restarts.
+The runners get a low CPU weight and a memory limit, so the server's other services come first.
+
+## Add a repository
+
+1. Copy its env file from `projects/` to the top folder, such as `kidou-dev.env`.
+   For a new repository, start from one there and set its packages.
+2. In the copy, set `RUNNER_MEMORY` per runner (the three together at most 3/4 of the memory)
+   and `RUNNER_TOKEN` to a registration token:
+   the repository's Settings, Actions, Runners, New self-hosted runner.
+   The token lasts an hour and is needed on the first start only.
+3. Start the runners:
+
+   ```sh
+   docker compose --env-file kidou-dev.env up -d --build
+   ```
+
+4. Check that they are online in Settings, Actions, Runners,
+   then point the workflows at the label, as the repository's own docs say.
+
+`*.env` files in the top folder stay out of git.
+
+## Look after them
+
+- Logs: `docker compose --env-file kidou-dev.env logs -f`.
+- The runners update themselves inside their volumes.
+- Monthly, for Debian's security updates:
+  `git pull && docker compose --env-file kidou-dev.env build --pull && docker compose --env-file kidou-dev.env up -d`.
+- A new package: add it to `RUNNER_PACKAGES` in the env file, then the command above.
+- Remove a repository's runners and their volumes:
+  `docker compose --env-file kidou-dev.env down -v`,
+  then delete the runners in its Settings, Actions, Runners.
+- Register a runner again (such as after `down -v`): a new token in the env file, then `up -d`.
