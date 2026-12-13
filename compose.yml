@@ -12,8 +12,8 @@ x-runner: &runner
   # The server's other services come first: a low CPU weight (1024 is the default) and a memory
   # limit per runner, so that the OOM killer picks a build.
   cpu_shares: 205
-  mem_limit: ${RUNNER_MEMORY:?set RUNNER_MEMORY in the env file, such as 8g}
-  memswap_limit: ${RUNNER_MEMORY}
+  mem_limit: ${RUNNER_MEMORY:-8g}
+  memswap_limit: ${RUNNER_MEMORY:-8g}
   security_opt: [no-new-privileges:true]
   cap_drop: [ALL]
   # A stop gives the runner time to cancel its job and report that to GitHub.

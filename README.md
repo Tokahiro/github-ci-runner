@@ -11,10 +11,10 @@ The runners get a low CPU weight and a memory limit, so the server's other servi
 
 1. Copy its env file from `projects/` to the top folder, such as `kidou-dev.env`.
    For a new repository, start from one there and set its packages.
-2. In the copy, set `RUNNER_MEMORY` per runner (the three together at most 3/4 of the memory)
-   and `RUNNER_TOKEN` to a registration token:
+2. In the copy, set `RUNNER_TOKEN` to a registration token:
    the repository's Settings, Actions, Runners, New self-hosted runner.
    The token lasts an hour; a runner uses each token once, so it may stay in the file.
+   `RUNNER_MEMORY` is 8g per runner when empty: the three together at most 3/4 of the memory.
 3. Start the runners:
 
    ```sh
