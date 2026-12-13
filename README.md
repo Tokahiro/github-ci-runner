@@ -14,7 +14,7 @@ The runners get a low CPU weight and a memory limit, so the server's other servi
 2. In the copy, set `RUNNER_MEMORY` per runner (the three together at most 3/4 of the memory)
    and `RUNNER_TOKEN` to a registration token:
    the repository's Settings, Actions, Runners, New self-hosted runner.
-   The token lasts an hour and is needed on the first start only.
+   The token lasts an hour; a runner uses each token once, so it may stay in the file.
 3. Start the runners:
 
    ```sh
@@ -36,4 +36,10 @@ The runners get a low CPU weight and a memory limit, so the server's other servi
 - Remove a repository's runners and their volumes:
   `docker compose --env-file kidou-dev.env down -v`,
   then delete the runners in its Settings, Actions, Runners.
-- Register a runner again (such as after `down -v`): a new token in the env file, then `up -d`.
+- Register the runners again (such as after GitHub deleted them for being offline 14 days):
+  a new token in the env file, then `up -d`. The volumes stay.
+- Fewer runners, such as on a small server: `up -d runner-1 runner-2`.
+  A build killed for memory shows as a job that stops with exit code 137:
+  raise `RUNNER_MEMORY`, or lower `RUNNER_JOBS`.
+- Disk: each runner keeps its build output and toolchains; `docker system df -v` shows the
+  volumes. `down -v`, then `up -d` with a new token, starts them empty.
