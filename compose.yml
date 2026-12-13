@@ -1,4 +1,4 @@
-# Three runners for one repository. Each repository gets its own env file, which names the
+# Four runners for one repository. Each repository gets its own env file, which names the
 # Compose project, so its runners, image and volumes stay apart (README):
 # docker compose --env-file <name>.env up -d --build
 x-runner: &runner
@@ -39,8 +39,13 @@ services:
     <<: *runner
     environment: { <<: *env, RUNNER_NAME: "${RUNNER_LABEL}-3" }
     volumes: [runner-3:/home/runner]
+  runner-4:
+    <<: *runner
+    environment: { <<: *env, RUNNER_NAME: "${RUNNER_LABEL}-4" }
+    volumes: [runner-4:/home/runner]
 
 volumes:
   runner-1:
   runner-2:
   runner-3:
+  runner-4:

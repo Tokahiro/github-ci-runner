@@ -1,4 +1,4 @@
-# One GitHub Actions runner. compose.yml starts three per project, from one image per project.
+# One GitHub Actions runner. compose.yml starts four per project, from one image per project.
 FROM debian:13-slim
 
 # What most jobs need, plus the project's own packages (RUNNER_PACKAGES in its env file).

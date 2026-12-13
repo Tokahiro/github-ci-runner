@@ -1,6 +1,6 @@
 # github-ci-runner
 
-Self-hosted GitHub Actions runners in Docker Compose, three per repository.
+Self-hosted GitHub Actions runners in Docker Compose, four per repository.
 Each runner is a container of its own Debian image, as the user `runner` with no sudo,
 no capabilities and no Docker socket.
 A volume per runner keeps the runner, its registration, the work folder and the toolchains,
@@ -17,7 +17,7 @@ a pull request from a fork would run its code on this server.
 2. In the copy, set `RUNNER_TOKEN` to a registration token:
    the repository's Settings, Actions, Runners, New self-hosted runner.
    The token lasts an hour; a runner uses each token once, so it may stay in the file.
-   `RUNNER_MEMORY` is 8g per runner when empty: the three together at most 3/4 of the memory.
+   `RUNNER_MEMORY` is 8g per runner when empty: the four together at most 3/4 of the memory.
 3. Start the runners:
 
    ```sh
@@ -41,7 +41,7 @@ a pull request from a fork would run its code on this server.
   then delete the runners in its Settings, Actions, Runners.
 - Register the runners again (such as after GitHub deleted them for being offline 14 days):
   a new token in the env file, then `up -d`. The volumes stay.
-- Fewer runners, such as on a small server: `up -d runner-1 runner-2`.
+- Fewer runners, such as on a small server: `up -d runner-1 runner-2 runner-3`.
   A build killed for memory shows as a job that stops with exit code 137:
   raise `RUNNER_MEMORY`, or lower `RUNNER_JOBS`.
 - Disk: each runner keeps its build output and toolchains; `docker system df -v` shows the
